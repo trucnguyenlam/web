@@ -1,4 +1,11 @@
 ## 2.0.0-wip
+- Automatically generated `JSIterable` implementations for types defined as
+  iterable in Web IDL, enabling support for `toDartIterable`.
+- Added `asMap` views to map-like types (e.g., `URLSearchParams`, `FormData`,
+  `Headers`, `StylePropertyMap`, `RTCStatsReport`, `AudioParamMap`,
+  `MIDIInputMap`, `MIDIOutputMap`, `MediaKeyStatusMap`, `HighlightRegistry`,
+  `EventCounts`).
+- Added `toDart` getters to pair-iterable types (e.g., `XRHand`).
 - Added missing `FileReader` event getters: `onAbort`, `onError`, `onLoad`,
   `onLoadStart`, `onProgress`.
 - Removed renames `UnderlyingSource` and `UnderlyingSourceBase` where the types
@@ -12,7 +19,7 @@
   extensions to support mutable operations on node lists.
 - Added `asList` to `NodeList` via extension.
 - Removed `CustomEventProviders`. Moved these events to `EventStreamProviders`.
-- Require `sdk: ^3.10.0`.
+- Require `sdk: ^3.12.0-0`.
 
 ## 1.1.1
 

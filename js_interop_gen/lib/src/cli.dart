@@ -6,14 +6,17 @@ import 'dart:collection';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
+
 import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:io/ansi.dart' as ansi;
 import 'package:package_config/package_config.dart';
-
 import 'package:path/path.dart' as p;
+import 'package:pub_semver/pub_semver.dart';
+
+import 'sdk_version.dart';
 
 final bindingsGeneratorPath = p.fromUri(
   Isolate.resolvePackageUriSync(Uri.parse('package:js_interop_gen/src')),
@@ -36,11 +39,11 @@ Future<String> getPackageLanguageVersion(String pkgPath) async {
   if (languageVersion == null) {
     throw StateError('No language version "$pkgPath"');
   }
-  // Force a minimum of 3.10 for stable formatting of extension types.
-  final major = languageVersion.major;
-  final minor = languageVersion.minor;
-  if (major < 3 || (major == 3 && minor < 10)) {
-    return '3.10.0';
+  // Force a minimum version for stable formatting of extension types and
+  // private named parameters.
+  final pkgVersion = Version(languageVersion.major, languageVersion.minor, 0);
+  if (pkgVersion < dartLanguageVersion) {
+    return '$dartLanguageVersion';
   }
   return '$languageVersion.0';
 }
@@ -104,8 +107,10 @@ Future<void> runProc(
 }
 
 Future<File> createJsTypeSupertypeContext() async {
+  final contextDir = Directory(p.join(_webGeneratorRoot, '.dart_tool'));
+  await contextDir.create(recursive: true);
   final contextFile = await File(
-    p.join(bindingsGeneratorPath, '_js_supertypes_src.dart'),
+    p.join(contextDir.path, '_js_supertypes_src.dart'),
   ).create();
   await contextFile.writeAsString('''
 import 'dart:js_interop';
@@ -133,34 +138,29 @@ Future<String> computeJsTypeSupertypes() async {
     final definedNames = dartJsInterop.exportNamespace.definedNames2;
     // `SplayTreeMap` to avoid moving types around in `dart:js_interop`
     // affecting the code generation.
-    final jsTypeSupertypes = SplayTreeMap<String, String?>();
+    final jsTypeSupertypes = SplayTreeMap<String, List<String>>();
     for (final name in definedNames.keys) {
       final element = definedNames[name];
       if (element is ExtensionTypeElement) {
-        // JS types are any extension type that starts with 'JS' in
-        // `dart:js_interop`.
         bool isJSType(InterfaceElement element) =>
             element is ExtensionTypeElement &&
-            element.library == dartJsInterop &&
+            element.library.uri.toString() == 'dart:js_interop' &&
             element.name!.startsWith('JS');
         if (!isJSType(element)) continue;
 
-        String? parentJsType;
+        final supertypeNames = <String>[];
         final supertype = element.supertype;
         final immediateSupertypes = <InterfaceType>[
           ?supertype,
           ...element.interfaces,
         ]..removeWhere((supertype) => supertype.isDartCoreObject);
-        // We should have at most one non-trivial supertype.
-        assert(immediateSupertypes.length <= 1);
-        for (final supertype in immediateSupertypes) {
-          if (isJSType(supertype.element)) {
-            parentJsType = "'${supertype.element.name!}'";
+
+        for (final st in immediateSupertypes) {
+          if (isJSType(st.element)) {
+            supertypeNames.add("'${st.element.name!}'");
           }
         }
-        // Ensure that the hierarchy forms a tree.
-        assert((parentJsType == null) == (name == 'JSAny'));
-        jsTypeSupertypes["'$name'"] = parentJsType;
+        jsTypeSupertypes["'$name'"] = supertypeNames;
       }
     }
 
@@ -173,8 +173,8 @@ Future<String> computeJsTypeSupertypes() async {
 // Generated from Dart SDK ${Platform.version.split(' ').first}
 // To update run: dart run js_interop_gen/tool/update_supertypes.dart
 
-const Map<String, String?> jsTypeSupertypes = {
-${jsTypeSupertypes.entries.map((e) => "  ${e.key}: ${e.value},").join('\n')}
+const Map<String, List<String>> jsTypeSupertypes = {
+${jsTypeSupertypes.entries.map((e) => "  ${e.key}: [${e.value.join(', ')}],").join('\n')}
 };
 ''';
   } finally {
