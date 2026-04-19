@@ -2306,9 +2306,9 @@ extension type RTCDTMFToneChangeEventInit._(JSObject _)
 /// [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/RTCStatsReport).
 extension type RTCStatsReport._(JSObject _) implements JSObject {
   @JS()
-  external JSObject get(JSString key);
+  external JSObject get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, JSObject> get asMap => _RTCStatsReportMapView(this);
@@ -2321,7 +2321,8 @@ class _RTCStatsReportMapView extends UnmodifiableMapBase<String, JSObject> {
 
   @override
   JSObject? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 

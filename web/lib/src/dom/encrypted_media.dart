@@ -275,7 +275,8 @@ class _MediaKeyStatusMapMapView
 
   @override
   MediaKeyStatus? operator [](Object? key) {
-    final value = _jsObject.get(key as BufferSource);
+    if (key is! BufferSource) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 

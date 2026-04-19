@@ -10,9 +10,9 @@ import 'dart:js_interop';
 
 extension type MyMaplike._(JSObject _) implements JSObject {
   @JS()
-  external JSString get(JSString key);
+  external String get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, String> get asMap => _MyMaplikeMapView(this);
@@ -25,8 +25,9 @@ class _MyMaplikeMapView extends UnmodifiableMapBase<String, String> {
 
   @override
   String? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
-    return value.toDart;
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
+    return value;
   }
 
   @override
@@ -37,13 +38,13 @@ class _MyMaplikeMapView extends UnmodifiableMapBase<String, String> {
 
 extension type MyReadWriteMaplike._(JSObject _) implements JSObject {
   @JS()
-  external JSString get(JSString key);
+  external String get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
-  external void set(JSString key, JSString value);
+  external void set(String key, String value);
   @JS()
-  external bool delete(JSString key);
+  external bool delete(String key);
   @JS()
   external void clear();
   @JS()
@@ -58,13 +59,14 @@ class _MyReadWriteMaplikeMapView extends MapBase<String, String> {
 
   @override
   String? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
-    return value.toDart;
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
+    return value;
   }
 
   @override
   void operator []=(String key, String value) {
-    _jsObject.set(key.toJS, value.toJS);
+    _jsObject.set(key, value);
   }
 
   @override
@@ -79,9 +81,9 @@ class _MyReadWriteMaplikeMapView extends MapBase<String, String> {
 
   @override
   String? remove(Object? key) {
-    final k = key as JSString;
-    final value = _jsObject.get(k);
-    _jsObject.delete(k);
-    return value.toDart;
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
+    _jsObject.delete(key);
+    return value;
   }
 }

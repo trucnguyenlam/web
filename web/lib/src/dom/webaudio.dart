@@ -3499,9 +3499,9 @@ extension type AudioWorkletGlobalScope._(JSObject _)
 /// [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/AudioParamMap).
 extension type AudioParamMap._(JSObject _) implements JSObject {
   @JS()
-  external AudioParam get(JSString key);
+  external AudioParam get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, AudioParam> get asMap => _AudioParamMapMapView(this);
@@ -3514,7 +3514,8 @@ class _AudioParamMapMapView extends UnmodifiableMapBase<String, AudioParam> {
 
   @override
   AudioParam? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 

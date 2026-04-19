@@ -104,10 +104,8 @@ class _StylePropertyMapReadOnlyMapView
 
   @override
   JSArray<CSSStyleValue>? operator [](Object? key) {
-    final k = key as String;
-    final value = _jsObject.get(k);
-    if (value == null) return null;
-    return _jsObject.getAll(k);
+    if (key is! String) return null;
+    return _jsObject.getAll(key);
   }
 
   @override
@@ -169,10 +167,8 @@ class _StylePropertyMapMapView extends MapBase<String, JSArray<CSSStyleValue>> {
 
   @override
   JSArray<CSSStyleValue>? operator [](Object? key) {
-    final k = key as String;
-    final value = _jsObject.get(k);
-    if (value == null) return null;
-    return _jsObject.getAll(k);
+    if (key is! String) return null;
+    return _jsObject.getAll(key);
   }
 
   @override
@@ -195,11 +191,11 @@ class _StylePropertyMapMapView extends MapBase<String, JSArray<CSSStyleValue>> {
 
   @override
   JSArray<CSSStyleValue>? remove(Object? key) {
-    final k = key as String;
-    final values = _jsObject.getAll(k);
+    if (key is! String) return null;
+    final values = _jsObject.getAll(key);
     // ignore: prefer_is_empty
     if (values.length == 0) return null;
-    _jsObject.delete(k);
+    _jsObject.delete(key);
     return values;
   }
 }

@@ -1371,14 +1371,8 @@ class Translator {
     _MaplikeInfo info,
     bool Function(String) hasOperation,
   ) {
-    final keyInteropType = _typeReference(
-      info.keyType,
-      onlyEmitInteropTypes: true,
-    );
-    final valueInteropType = _typeReference(
-      info.valueType,
-      onlyEmitInteropTypes: true,
-    );
+    final keyInteropType = _typeReference(info.keyType);
+    final valueInteropType = _typeReference(info.valueType);
 
     return [
       if (!hasOperation('get'))
@@ -1465,7 +1459,9 @@ class Translator {
             ..returns = code.TypeReference(
               (b) => b
                 ..symbol = 'JSIterator'
-                ..types.add(keyInteropType),
+                ..types.add(
+                  _typeReference(info.keyType, onlyEmitInteropTypes: true),
+                ),
             ),
         ),
       code.Method(
@@ -1493,18 +1489,9 @@ class Translator {
     final className = '_${dartClassName}MapView';
     final keyType = _typeReference(info.keyType);
     final valueType = _typeReference(info.valueType);
-    final keyInteropType = _typeReference(
-      info.keyType,
-      onlyEmitInteropTypes: true,
-    );
-    final valueInteropType = _typeReference(
-      info.valueType,
-      onlyEmitInteropTypes: true,
-    );
+    final keyInteropType = _typeReference(info.keyType);
+    final valueInteropType = _typeReference(info.valueType);
     final jsObjectType = code.TypeReference((b) => b..symbol = dartClassName);
-    final keyCastType = info.isFromIterable
-        ? keyType.symbol
-        : keyInteropType.symbol;
 
     final keyConversion = info.isFromIterable
         ? 'key'
@@ -1520,10 +1507,9 @@ class Translator {
         valueInteropType.symbol == 'JSNumber') {
       getConversion = '$getConversion.toInt()';
     }
-    final keyToDartCall = _toDartCall('e', keyInteropType.symbol);
-    final keysBody = keyToDartCall == 'e'
-        ? 'return _jsObject.keys().toDartIterable;'
-        : 'return _jsObject.keys().toDartIterable.map((e) => $keyToDartCall);';
+    final keysBody = keyType.symbol == 'String'
+        ? 'return _jsObject.keys().toDartIterable.map((e) => e.toDart);'
+        : 'return _jsObject.keys().toDartIterable;';
 
     return code.Class(
       (b) => b
@@ -1570,14 +1556,13 @@ class Translator {
               ..body = code.Code(
                 valueType.symbol == 'JSArray'
                     ? '''
-final k = key as $keyCastType;
-final value = _jsObject.get(k);
-if (value == null) return null;
-return _jsObject.getAll(k);
+if (key is! ${keyType.symbol}) return null;
+${(valueType.symbol != 'String' && valueType.isNullable == true) ? 'if (_jsObject.get(key) == null) return null;\n' : ''}return _jsObject.getAll(key);
 '''
                     : '''
-final value = _jsObject.get(key as $keyCastType);
-return $getConversion;
+if (key is! ${keyType.symbol}) return null;
+final value = _jsObject.get(key);
+${(valueType.symbol != 'String' && valueType.isNullable == true) ? 'if (value == null) return null;\n' : ''}return $getConversion;
 ''',
               ),
           ),
@@ -1612,7 +1597,7 @@ return $getConversion;
                     ? code.Code('''
 final keys = _jsObject.keys().toDartIterable.toList();
 for (final k in keys) {
-  _jsObject.delete(${_toDartCall('k', keyInteropType.symbol)});
+  _jsObject.delete(${keyType.symbol == 'String' ? 'k.toDart' : 'k'});
 }
 ''')
                     : const code.Code('_jsObject.clear();'),
@@ -1646,17 +1631,17 @@ for (final k in keys) {
                 ..body = code.Code(
                   valueType.symbol == 'JSArray'
                       ? '''
-final k = key as $keyCastType;
-final values = _jsObject.getAll(k);
+if (key is! ${keyType.symbol}) return null;
+final values = _jsObject.getAll(key);
 // ignore: prefer_is_empty
 if (values.length == 0) return null;
-_jsObject.delete(k);
+_jsObject.delete(key);
 return values;
 '''
                       : '''
-final k = key as $keyCastType;
-final value = _jsObject.get(k);
-_jsObject.delete(k);
+if (key is! ${keyType.symbol}) return null;
+final value = _jsObject.get(key);
+${(valueType.symbol != 'String' && valueType.isNullable == true) ? 'if (value == null) return null;\n' : ''}_jsObject.delete(key);
 return $getConversion;
 ''',
                 ),

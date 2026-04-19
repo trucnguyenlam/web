@@ -72,9 +72,9 @@ extension type PerformanceEventTiming._(JSObject _)
 /// [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/EventCounts).
 extension type EventCounts._(JSObject _) implements JSObject {
   @JS()
-  external JSNumber get(JSString key);
+  external int get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, int> get asMap => _EventCountsMapView(this);
@@ -87,8 +87,9 @@ class _EventCountsMapView extends UnmodifiableMapBase<String, int> {
 
   @override
   int? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
-    return value.toDartDouble.toInt();
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
+    return value;
   }
 
   @override

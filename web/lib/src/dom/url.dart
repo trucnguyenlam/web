@@ -371,7 +371,8 @@ class _URLSearchParamsMapView extends MapBase<String, String> {
 
   @override
   String? operator [](Object? key) {
-    final value = _jsObject.get(key as String);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 
@@ -395,9 +396,9 @@ class _URLSearchParamsMapView extends MapBase<String, String> {
 
   @override
   String? remove(Object? key) {
-    final k = key as String;
-    final value = _jsObject.get(k);
-    _jsObject.delete(k);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
+    _jsObject.delete(key);
     return value;
   }
 }

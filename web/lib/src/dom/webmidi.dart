@@ -47,9 +47,9 @@ extension type MIDIOptions._(JSObject _) implements JSObject {
 /// [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/MIDIInputMap).
 extension type MIDIInputMap._(JSObject _) implements JSObject {
   @JS()
-  external MIDIInput get(JSString key);
+  external MIDIInput get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, MIDIInput> get asMap => _MIDIInputMapMapView(this);
@@ -62,7 +62,8 @@ class _MIDIInputMapMapView extends UnmodifiableMapBase<String, MIDIInput> {
 
   @override
   MIDIInput? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 
@@ -87,9 +88,9 @@ class _MIDIInputMapMapView extends UnmodifiableMapBase<String, MIDIInput> {
 /// [MDN Web Docs](https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutputMap).
 extension type MIDIOutputMap._(JSObject _) implements JSObject {
   @JS()
-  external MIDIOutput get(JSString key);
+  external MIDIOutput get(String key);
   @JS()
-  external bool has(JSString key);
+  external bool has(String key);
   @JS()
   external JSIterator<JSString> keys();
   Map<String, MIDIOutput> get asMap => _MIDIOutputMapMapView(this);
@@ -102,7 +103,8 @@ class _MIDIOutputMapMapView extends UnmodifiableMapBase<String, MIDIOutput> {
 
   @override
   MIDIOutput? operator [](Object? key) {
-    final value = _jsObject.get(key as JSString);
+    if (key is! String) return null;
+    final value = _jsObject.get(key);
     return value;
   }
 
