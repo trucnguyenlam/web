@@ -16,7 +16,7 @@ typedef BufferUnion = JSObject;
 /// Union of: [JSBoolean], [JSString]
 typedef PrimitiveUnion = JSAny;
 
-/// Union of: `JSArray<JSString>`, `JSObject<JSString, JSString>`
+/// Union of: [JSObject], `JSArray<JSString>`
 typedef GenericUnion = JSObject;
 
 /// Union of 4 types
