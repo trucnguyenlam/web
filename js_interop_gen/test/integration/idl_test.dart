@@ -57,8 +57,7 @@ void main() {
           from: bindingsGenPath,
         );
 
-        await runProc('node', [
-          '--enable-source-maps',
+        await runNode([
           'main.mjs',
           '--input=$inputFilePath',
           '--output=${p.dirname(outFilePath)}',
