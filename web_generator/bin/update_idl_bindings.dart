@@ -83,6 +83,7 @@ $_usage''');
     // Do not run webdev setup script stuff for published snapshots
     final generateAll = argResult['generate-all'] as bool;
     await runProc('node', [
+      '--enable-source-maps',
       'main.mjs',
       '--idl',
       if (inputFiles.isEmpty)
@@ -116,6 +117,7 @@ $_usage''');
   // Run app with `node`.
   final generateAll = argResult['generate-all'] as bool;
   await runProc('node', [
+    '--enable-source-maps',
     'main.mjs',
     '--idl',
     if (inputFiles.isEmpty)

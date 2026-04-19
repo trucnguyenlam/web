@@ -28,6 +28,7 @@ void main() {
       final outputFilePath = p.relative(outputFile, from: bindingsGenPath);
 
       final process = await runProcWithResult('node', [
+        '--enable-source-maps',
         'main.mjs',
         '--input=$inputFilePath',
         '--output=$outputFilePath',

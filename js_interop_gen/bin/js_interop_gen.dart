@@ -95,6 +95,7 @@ $_usage''');
       : null;
   // Run app with `node`.
   await runProc('node', [
+    '--enable-source-maps',
     'main.mjs',
     '--declaration',
     if (argResult.rest.isNotEmpty) ...[

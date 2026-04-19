@@ -58,6 +58,7 @@ void main() {
         );
 
         await runProc('node', [
+          '--enable-source-maps',
           'main.mjs',
           '--input=$inputFilePath',
           '--output=${p.dirname(outFilePath)}',
